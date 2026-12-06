@@ -151,7 +151,7 @@ const DECK_DEFAULT = [
   {n:7, t:'평가', d:'발명 박람회', slides:[
     {k:'title', e:'7차시 · STAGE 4 평가', h:'발명<br>박람회', sub:'특허 출원서 → 발표 → 심사위원 쪽지 → 업그레이드'},
     {k:'steps', e:'오늘의 순서 · 한 시간에 끝내요', h:'박람회 이렇게', steps:[['1','특허 출원서','이름·로고·30초 소개 말 (15분)'],['2','발표','한 명씩 30초'],['3','쪽지 쓰기','친구 6명에게 심사위원 쪽지'],['4','나눠 주기','발표가 끝나면 주인에게'],['5','업그레이드','쪽지 붙이고 버전 2.0 (10분)']]},
-    {k:'cards', e:'지식재산권 · 교과서 162쪽', h:'내 발명은 어떤 권리로?', cards:[['특허권','20년','지금까지 없던 새로운 발명'],['실용신안권','10년','있던 물건을 더 편리하게'],['디자인권','20년','모양·색채 등 디자인'],['상표권','10년+','이름·로고 (10년마다 갱신)']], note:'예시 DRIP STOP은 실용신안권 + 상표권.'},
+    {k:'embed', e:'지식재산권 · 교과서 162쪽', h:'내 발명은 어떤 권리로?', comp:'rights', note:'카드를 누르면 친숙한 예시가 나온다. 「맞혀 봐!」를 누르면 6문제 퀀즈: 학생들이 손가락 1~4로 답하게 한 뒤 카드를 눌러 정답 확인. 예시 DRIP STOP은 실용신안권 + 상표권.'},
     {k:'activity', e:'MISSION 7-1', h:'특허 출원서 & 브랜드', items:['특허 출원서: 문제·해결 방법·좋아지는 점','신청할 권리와 고른 이유','이름·로고·광고 문구','30초 소개 말: 불편함 → 해결 → 모형 → 고친 점'], min:15, note:'타이머가 끝나면 바로 발표로. 다 못 쓴 칸은 발표 후 업그레이드 시간에 채운다.'},
     {k:'cards', e:'심사위원 쪽지 쓰는 법', h:'한 친구에 한 장씩', cards:[['👍','잘한 점','1가지, 구체적으로'],['💡','이렇게 하면 더 좋겠어요','( )이/가 ( )해 보여요. ( )하면 더 좋을 것 같아요.'],['🔍','살펴볼 점','튼튼함 · 크기 · 쓰기 편함 · 안전 · 모양·색'],['✗','약속','놀리는 말, 이유 없는 「별로예요」 금지']], note:'쪽지는 따로 나눠 준 A4(8장)에 쓴다. 발표가 모두 끝나면 주인에게 나눠 주기.'},
     {k:'activity', e:'MISSION 7-2', h:'발표 + 심사위원 쪽지', items:['한 명씩 30초 발표','듣는 사람은 친구 6명에게 쪽지 쓰기','발표가 끝나면 쪽지 나눠 주기','받은 쪽지 6장 연구 노트에 붙이기'], min:15},
@@ -176,7 +176,7 @@ function slideHTML(sl, L){
     case 'steps': return `<div class="slide"><span class="eyebrow">${sl.e}</span><h2>${sl.h}</h2><div class="steps5">${sl.steps.map((c,i) => `<div style="--c:${COLORS[i]}"><b>${c[0]}</b><strong style="font-size:32px;display:block;margin-top:10px">${c[1]}</strong><span>${c[2]}</span></div>`).join('')}</div></div>`;
     case 'activity': return `<div class="slide"><span class="eyebrow">${sl.e} · 활동</span><h2>${sl.h}</h2><div class="cols"><div><ol>${sl.items.map(x => `<li>${x}</li>`).join('')}</ol><p class="hand">연구 노트 ${sl.e} 쪽을 펴세요</p></div><div data-comp="timer:${sl.min}"></div></div></div>`;
     case 'embed': {
-      const big = {model:0, missions:1, rubric:1, ideas:1, gacha:1, scamper:1, iso:1, proj:1, trace:1, scale:1}[sl.comp.split(':')[0]];
+      const big = {model:0, missions:1, rubric:1, ideas:1, gacha:1, scamper:1, iso:1, proj:1, trace:1, scale:1, rights:1}[sl.comp.split(':')[0]];
       const style = {missions:'--mg:22px;--mp:26px;--mn:64px;--mt:30px;--ms:22px', rubric:'--rg:12px;--rn:300px;--rp:80px;--rf:26px;--rh:48px', gacha:'--gv:54px;--gq:80px;--gb:34px', scamper:'--ws:520px;--sh:60px;--sq:34px;--se:28px', iso:'--is:34px', proj:'--pf:19px;--ph:0px', trace:'--tf:30px', scale:'--sf:30px'}[sl.comp.split(':')[0]] || '';
       if (sl.side) return `<div class="slide"><span class="eyebrow">${sl.e}</span><h2>${sl.h}</h2><div class="cols" style="grid-template-columns:1.25fr 1fr"><div class="embed" data-comp="${sl.comp}"></div><div>${sideList(sl.side)}</div></div></div>`;
       return `<div class="slide"><span class="eyebrow">${sl.e}</span><h2 style="font-size:${big ? 70 : 76}px">${sl.h}</h2><div class="embed" data-comp="${sl.comp}" style="${style}"></div></div>`;

@@ -178,6 +178,70 @@ COMP.scale = function(host){
       $$('[data-k]', host).forEach(b => b.setAttribute('aria-pressed', +b.dataset.k === k)); };
     rg.addEventListener('input', draw); $$('[data-k]', host).forEach(b => b.addEventListener('click', () => { k = +b.dataset.k; draw(); })); draw();
   };
+// 지식재산권 카드: 누르면 친숙한 예시, 「맞혀 봐!」로 퀀즈
+COMP.rights = function(host){
+    if (!document.getElementById('rights-css')){ const st = document.createElement('style'); st.id = 'rights-css'; st.textContent = `
+.rgt{display:flex;flex-direction:column;gap:22px;height:100%}
+.rgt .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.rgt .card{background:rgba(11,36,71,.92);border:3px solid var(--c);color:var(--paper);text-align:left;padding:18px 22px;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:6px;transition:transform .2s,background .2s,box-shadow .2s}
+.rgt .card b{font-family:var(--display);font-weight:400;font-size:44px;color:var(--c);line-height:1.1}
+.rgt .card i{font-style:normal;font-family:var(--mono);font-size:20px;color:var(--muted)}
+.rgt .card span{font-size:25px;font-weight:700}
+.rgt .card[aria-pressed="true"]{background:color-mix(in srgb,var(--c) 22%,#0B2447);transform:translateY(-6px);box-shadow:0 12px 30px rgba(0,0,0,.4)}
+.rgt .card.ok{box-shadow:0 0 0 6px var(--good);transform:translateY(-6px)}
+.rgt .card.no{box-shadow:0 0 0 6px var(--bad);animation:rgShake .35s}
+@keyframes rgShake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.rgt .panel{flex:1;min-height:0;background:rgba(6,23,46,.85);border:1px solid var(--line);padding:22px 28px;display:flex;flex-direction:column;gap:12px;position:relative}
+.rgt .ph{display:flex;align-items:center;gap:14px}
+.rgt .ph .lab{font-family:var(--mono);font-size:20px;color:var(--muted);letter-spacing:.06em}
+.rgt .ph .sp{flex:1}
+.rgt .qbtn{background:var(--accent);color:#1b0d00;border:0;padding:10px 22px;font-weight:800;font-size:24px;box-shadow:3px 3px 0 #8a3c0c;cursor:pointer}
+.rgt .qbtn.ghost{background:transparent;color:var(--paper);border:1px solid var(--line);box-shadow:none}
+.rgt .body{font-size:30px;line-height:1.45}
+.rgt .body ul{margin:0;padding-left:1.1em}
+.rgt .body li{margin:4px 0}
+.rgt .body .ours{margin-top:10px;font-family:var(--hand);color:var(--pen);font-size:36px}
+.rgt .q{font-size:38px;font-weight:800;line-height:1.35}
+.rgt .q small{display:block;font-size:22px;font-weight:400;color:var(--muted);margin-bottom:6px;font-family:var(--mono)}
+.rgt .fb{font-size:30px;line-height:1.4}
+.rgt .fb b{font-family:var(--display);font-weight:400;font-size:40px}
+.rgt .hint{font-family:var(--hand);color:var(--pen);font-size:32px}`; document.head.appendChild(st); }
+    const R = [
+      {n:'특허권', y:'20년', c:'#FF6B5B', one:'세상에 처음 나온 기술', ex:['화면을 손가락으로 밀어서 넘기는 기술','세상에 없던 새로운 약'], ours:'완전히 새로운 원리를 생각해 냈다면!'},
+      {n:'실용신안권', y:'10년', c:'#F5C542', one:'있던 물건을 더 편하게', ex:['연필 끝에 지우개를 붙인 것','바퀴를 달아 끌고 다니는 여행 가방'], ours:'우리 발명품은 대부분 여기! (DRIP STOP, 펜 키퍼)'},
+      {n:'디자인권', y:'20년', c:'#3DD68C', one:'모양과 색이 내 것', ex:['눈에 띄는 운동화 디자인','동그란 모양의 블루투스 스피커'], ours:'모양이 특별하다면 함께 신청!'},
+      {n:'상표권', y:'10년 · 계속 연장', c:'#B57BFF', one:'이름과 로고가 내 것', ex:['과자 봉지의 캐릭터 이름과 로고','가게 간판의 이름과 로고'], ours:'「DRIP STOP」「펜 키퍼」 같은 이름과 로고'},
+    ];
+    const Q = [
+      ['컵에 손잡이를 달아 뜨거워도 잡기 편하게 만들었다', 1, '있던 컵을 더 편하게 바꿨으니까!'],
+      ['운동화 옆면에 붙은 브랜드 로고', 3, '로고는 상표권! 운동화 「모양」이라면 디자인권이에요.'],
+      ['곡선이 독특한 음료수 병 모양', 2, '병의 「모양」을 지키니까 디자인권!'],
+      ['지금까지 없던 방식으로 물을 깨끗하게 하는 장치', 0, '세상에 처음 나온 기술이니까 특허권!'],
+      ['내 발명품 이름 「펜 키퍼」', 3, '발명품 이름과 로고는 상표권으로 지켜요.'],
+      ['펜 거치대를 책상 모서리에 끼우게 바꾼 것', 1, '있던 필통·거치대를 더 편하게 바꿨으니까!'],
+    ];
+    host.classList.add('rgt');
+    host.innerHTML = `<div class="cards">${R.map((r,i) => `<button type="button" class="card" data-i="${i}" aria-pressed="false" style="--c:${r.c}"><b>${r.n}</b><i>${r.y}</i><span>${r.one}</span></button>`).join('')}</div>
+      <div class="panel"><div class="ph"><span class="lab"></span><span class="sp"></span><button type="button" class="qbtn"></button></div><div class="out"></div></div>`;
+    const cards = $$('.card', host), lab = $('.lab', host), out = $('.out', host), qb = $('.qbtn', host);
+    let quiz = false, qi = 0, done = false, score = 0;
+    const clear = () => cards.forEach(c => { c.classList.remove('ok','no'); c.setAttribute('aria-pressed','false'); });
+    const learn = i => { quiz = false; clear(); qb.textContent = '🎯 맞혀 봐!'; qb.className = 'qbtn';
+      if (i == null){ lab.textContent = '카드를 눌러 보세요'; out.innerHTML = `<p class="hint">권리 카드를 누르면 우리 주변의 예시가 나와요.</p>`; return; }
+      const r = R[i]; cards[i].setAttribute('aria-pressed','true'); lab.textContent = `${r.n} · ${r.y}`;
+      out.innerHTML = `<div class="body"><b style="color:${r.c}">이런 거!</b><ul>${r.ex.map(x => `<li>${x}</li>`).join('')}</ul><p class="ours">→ ${r.ours}</p></div>`; };
+    const ask = () => { clear(); done = false; const q = Q[qi]; lab.textContent = `퀀즈 ${qi+1} / ${Q.length}`;
+      out.innerHTML = `<p class="q"><small>이건 무슨 권리? 손가락 1~4로 답한 뒤 카드를 눌러요</small>${q[0]}</p>`; qb.textContent = '그만하기'; qb.className = 'qbtn ghost'; };
+    const answer = i => { if (done) return; const q = Q[qi], ok = i === q[1]; done = true; if (ok) score++;
+      cards[q[1]].classList.add('ok'); if (!ok) cards[i].classList.add('no');
+      const last = qi === Q.length - 1;
+      out.innerHTML = `<p class="q"><small>퀀즈 ${qi+1} / ${Q.length}</small>${q[0]}</p><p class="fb"><b style="color:${ok ? 'var(--good)' : 'var(--bad)'}">${ok ? '정답!' : '땡!'}</b> ${ok ? '' : `정답은 <b style="color:${R[q[1]].c}">${R[q[1]].n}</b> — `}${q[2]}</p>`
+        + `<p style="margin:0"><button type="button" class="qbtn nx">${last ? '결과 보기' : '다음 문제 ▶'}</button></p>`;
+      $('.nx', out).addEventListener('click', () => { if (last){ clear(); lab.textContent = '퀀즈 끝!'; out.innerHTML = `<p class="q">${Q.length}문제 중 <span style="color:var(--pen)">${score}문제</span> 맞혔어요!</p><p class="hint">이제 내 발명품은 어떤 권리로 지킬까? 특허 출원서에 써 봐요.</p>`; qb.textContent = '다시 하기'; qb.className = 'qbtn'; quiz = false; qb.dataset.again = '1'; } else { qi++; ask(); } }); };
+    cards.forEach((c,i) => c.addEventListener('click', () => quiz ? answer(i) : learn(i)));
+    qb.addEventListener('click', () => { if (quiz){ learn(null); return; } quiz = true; qi = 0; score = 0; ask(); });
+    learn(null);
+  };
 // AI 채점: 새 연구 노트 쪽 구성으로 안내문 바꾸기 (app3.js의 gradePrompt를 감싸서)
 window.addEventListener('DOMContentLoaded', () => {
   const orig = gradePrompt;
