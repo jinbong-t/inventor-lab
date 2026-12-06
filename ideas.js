@@ -178,7 +178,7 @@ COMP.scale = function(host){
       $$('[data-k]', host).forEach(b => b.setAttribute('aria-pressed', +b.dataset.k === k)); };
     rg.addEventListener('input', draw); $$('[data-k]', host).forEach(b => b.addEventListener('click', () => { k = +b.dataset.k; draw(); })); draw();
   };
-// 지식재산권 카드: 누르면 친숙한 예시, 「맞혀 봐!」로 퀀즈
+// 지식재산권 카드: 누르면 친숙한 예시, 「맞혀 봐!」 문제 풀기
 COMP.rights = function(host){
     if (!document.getElementById('rights-css')){ const st = document.createElement('style'); st.id = 'rights-css'; st.textContent = `
 .rgt{display:flex;flex-direction:column;gap:22px;height:100%}
@@ -230,14 +230,14 @@ COMP.rights = function(host){
       if (i == null){ lab.textContent = '카드를 눌러 보세요'; out.innerHTML = `<p class="hint">권리 카드를 누르면 우리 주변의 예시가 나와요.</p>`; return; }
       const r = R[i]; cards[i].setAttribute('aria-pressed','true'); lab.textContent = `${r.n} · ${r.y}`;
       out.innerHTML = `<div class="body"><b style="color:${r.c}">이런 거!</b><ul>${r.ex.map(x => `<li>${x}</li>`).join('')}</ul><p class="ours">→ ${r.ours}</p></div>`; };
-    const ask = () => { clear(); done = false; const q = Q[qi]; lab.textContent = `퀀즈 ${qi+1} / ${Q.length}`;
+    const ask = () => { clear(); done = false; const q = Q[qi]; lab.textContent = `문제 ${qi+1} / ${Q.length}`;
       out.innerHTML = `<p class="q"><small>이건 무슨 권리? 손가락 1~4로 답한 뒤 카드를 눌러요</small>${q[0]}</p>`; qb.textContent = '그만하기'; qb.className = 'qbtn ghost'; };
     const answer = i => { if (done) return; const q = Q[qi], ok = i === q[1]; done = true; if (ok) score++;
       cards[q[1]].classList.add('ok'); if (!ok) cards[i].classList.add('no');
       const last = qi === Q.length - 1;
-      out.innerHTML = `<p class="q"><small>퀀즈 ${qi+1} / ${Q.length}</small>${q[0]}</p><p class="fb"><b style="color:${ok ? 'var(--good)' : 'var(--bad)'}">${ok ? '정답!' : '땡!'}</b> ${ok ? '' : `정답은 <b style="color:${R[q[1]].c}">${R[q[1]].n}</b> — `}${q[2]}</p>`
+      out.innerHTML = `<p class="q"><small>문제 ${qi+1} / ${Q.length}</small>${q[0]}</p><p class="fb"><b style="color:${ok ? 'var(--good)' : 'var(--bad)'}">${ok ? '정답!' : '땡!'}</b> ${ok ? '' : `정답은 <b style="color:${R[q[1]].c}">${R[q[1]].n}</b> — `}${q[2]}</p>`
         + `<p style="margin:0"><button type="button" class="qbtn nx">${last ? '결과 보기' : '다음 문제 ▶'}</button></p>`;
-      $('.nx', out).addEventListener('click', () => { if (last){ clear(); lab.textContent = '퀀즈 끝!'; out.innerHTML = `<p class="q">${Q.length}문제 중 <span style="color:var(--pen)">${score}문제</span> 맞혔어요!</p><p class="hint">이제 내 발명품은 어떤 권리로 지킬까? 특허 출원서에 써 봐요.</p>`; qb.textContent = '다시 하기'; qb.className = 'qbtn'; quiz = false; qb.dataset.again = '1'; } else { qi++; ask(); } }); };
+      $('.nx', out).addEventListener('click', () => { if (last){ clear(); lab.textContent = '다 풀었어요!'; out.innerHTML = `<p class="q">${Q.length}문제 중 <span style="color:var(--pen)">${score}문제</span> 맞혔어요!</p><p class="hint">이제 내 발명품은 어떤 권리로 지킬까? 특허 출원서에 써 봐요.</p>`; qb.textContent = '다시 하기'; qb.className = 'qbtn'; quiz = false; qb.dataset.again = '1'; } else { qi++; ask(); } }); };
     cards.forEach((c,i) => c.addEventListener('click', () => quiz ? answer(i) : learn(i)));
     qb.addEventListener('click', () => { if (quiz){ learn(null); return; } quiz = true; qi = 0; score = 0; ask(); });
     learn(null);
