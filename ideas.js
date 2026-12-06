@@ -80,3 +80,106 @@ COMP.ideas = function(host){
     $$('.mat button', host).forEach(b => b.addEventListener('click', () => { sel = sel === b.dataset.m ? null : b.dataset.m; paint(); }));
     $$('.card', host).forEach(c => c.addEventListener('click', () => { const on = c.getAttribute('aria-pressed') !== 'true'; $$('.card', host).forEach(x => x.setAttribute('aria-pressed', 'false')); c.setAttribute('aria-pressed', on); }));
   };
+
+
+/* ================= 2027 개정: 새 활동지(발명가 연구 노트)에 맞춘 추가 기능 ================= */
+// 미션 이름: 비유 없이 하는 일 그대로
+MISSIONS.splice(0, MISSIONS.length,
+  ['0','나를 소개해요','발명가 카드'],['1','불편한 점 찾기','문제 확인'],['2','아이디어 많이 내기','확산적 사고'],['3','아이디어 고르기','수렴적 사고'],
+  ['4','스케치 그리기','스케치'],['5','도면 그리기','등각 투상도'],['6','모형 만들기','축척·제작'],['7','발명 박람회','평가·특허']);
+if (!document.getElementById('next-css')){ const st = document.createElement('style'); st.id = 'next-css'; st.textContent = `
+/* 8차시: 홈 차시 목록을 4칸 × 2줄로 */
+@media (min-width:981px){.lessons{grid-template-columns:repeat(4,1fr)}.lessons button:nth-child(-n+4){border-bottom:1px solid var(--grid)}.lessons button:nth-child(4n){border-right:0}}
+/* 등각 투상도 따라 그리기 */
+.trc{display:flex;flex-direction:column;gap:14px;height:100%}
+.trc .trbar{display:flex;gap:10px;align-items:center}
+.trc .trbar .sp{flex:1}
+.trc .trbar button{background:rgba(11,36,71,.9);border:1px solid var(--grid);color:var(--paper);padding:10px 20px;font-size:var(--tf,16px);font-weight:700}
+.trc .trbar button[aria-pressed="true"]{background:var(--cyan);color:var(--ink);border-color:var(--cyan)}
+.trc .trbar .ans{background:var(--accent);color:#1b0d00;border-color:var(--accent);box-shadow:3px 3px 0 #8a3c0c}
+.trc .trbar .ans[aria-pressed="true"]{background:var(--pen);border-color:var(--pen);color:#1b0d00}
+.trc .pic{flex:1;min-height:0;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;padding:10px}
+.trc .pic svg{width:100%;height:100%;display:block}
+.trc .tip{margin:0;font-family:var(--hand);color:var(--pen);font-size:calc(var(--tf,16px)*1.2)}
+/* 축척 계산기 */
+.scl{display:grid;grid-template-columns:1fr 1.5fr;gap:40px;height:100%;align-items:center;font-size:var(--sf,16px)}
+.scl .ctl{display:flex;flex-direction:column;gap:14px}
+.scl .ctl .mono{font-size:calc(var(--sf,16px)*.6)}
+.scl .len{display:flex;align-items:center;gap:18px}
+.scl .len input{flex:1;accent-color:var(--accent);height:28px}
+.scl .len b{font-family:var(--display);font-size:calc(var(--sf,16px)*1.3);min-width:5.2em;text-align:right}
+.scl .sc{display:flex;gap:10px}
+.scl .sc button{flex:1;background:rgba(11,36,71,.9);border:1px solid var(--grid);color:var(--paper);padding:10px;font-family:var(--display);font-size:calc(var(--sf,16px)*1.1)}
+.scl .sc button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#1b0d00}
+.scl .fx{margin-top:10px;font-family:var(--display);font-size:calc(var(--sf,16px)*1.6);color:var(--paper)}
+.scl .fx b{color:var(--pen);font-size:1.5em;font-weight:400}.scl .fx small{font-size:.5em;margin-left:4px}
+.scl .fit{font-weight:700;padding:8px 14px;border:1px solid;display:inline-block;width:max-content}
+.scl .fit.ok{color:var(--good);border-color:var(--good)}.scl .fit.no{color:var(--bad);border-color:var(--bad)}
+.scl .bars{position:relative;display:flex;flex-direction:column;gap:34px;padding:40px 0 50px}
+.scl .row{display:grid;grid-template-columns:3em 1fr 5em;align-items:center;gap:14px}
+.scl .row span{font-weight:700;color:var(--muted)}.scl .row em{font-style:normal;font-family:var(--mono);color:var(--paper)}
+.scl .bar{height:46px;background:rgba(29,67,115,.35);position:relative}
+.scl .bar i{position:absolute;inset:0 auto 0 0;transition:width .35s}
+.scl .bar.real i{background:var(--cyan)}.scl .bar.model i{background:var(--accent)}
+.scl .wood{position:absolute;left:calc(3em + 14px);right:calc(5em + 14px);top:10px;bottom:0;pointer-events:none}
+.scl .wood i{position:absolute;top:0;bottom:22px;border-left:2px dashed var(--pen)}
+.scl .wood small{position:absolute;bottom:0;left:calc(297/400*100%);transform:translateX(-50%);color:var(--pen)}
+`; document.head.appendChild(st); }
+// 등각 투상도 따라 그리기 · 혼자 그려 보기 (연구 노트 미션 5-1과 같은 그림)
+COMP.trace = function(host){
+    host.classList.add('trc');
+    host.innerHTML = `<div class="trbar"><button type="button" data-m="trace" aria-pressed="true">② 따라 그리기</button><button type="button" data-m="self" aria-pressed="false">③ 혼자 그려 보기</button><span class="sp"></span><button type="button" class="ans" aria-pressed="false">정답 보기</button></div><div class="pic"><svg role="img" aria-label="등각 투상도 연습 그림"></svg></div><p class="tip"></p>`;
+    let m = 'trace', ans = false; const svg = $('svg', host), tip = $('.tip', host), ab = $('.ans', host);
+    const a = 26, dx = a*Math.cos(Math.PI/6), PW = 380, PH = 400;
+    const SETS = {trace:[['정육면체 (3 × 3 × 3칸)',[[0,3,0,3,0,3]]],['직육면체 (너비 5 · 안쪽 3 · 높이 2칸)',[[0,5,0,3,0,2]]],['ㄴ자 블록',[[0,5,0,3,0,1],[0,2,0,3,1,4]]]],
+      self:[['A. 직육면체: 너비 4칸 · 안쪽 2칸 · 높이 3칸',[[0,4,0,2,0,3]]],['B. 참고 그림과 같은 계단 모양',[[0,3,0,2,0,1],[0,2,0,2,1,2],[0,1,0,2,2,3]],1]]};
+    const solid = (P, boxes, st) => boxes.map(([x0,x1,y0,y1,z0,z1]) => { const f = pts => `<polygon points="${pts.map(p => P(...p).join(',')).join(' ')}" ${st}/>`;
+      return f([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]]) + f([[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]]) + f([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]]); }).join('');
+    const panel = (i, n, title, boxes, ref) => {
+      const w = 1160/n, X0 = i*w + 20, X1 = X0 + w - 40, Y0 = 46, Y1 = Y0 + PH - 70;
+      const mx = Math.max(...boxes.map(b => b[1])), my = Math.max(...boxes.map(b => b[3])), mz = Math.max(...boxes.map(b => b[5]));
+      const cx = (X0+X1)/2 - (ref ? 70 : 0), cy = (Y0+Y1)/2;
+      const ox0 = cx - (mx - my)*dx/2, oy0 = cy - ((mx+my)*a/2 - mz*a)/2 - (mx+my)*a/4 + mz*a/2 + mz*a/2 - mz*a/2;
+      const kx = Math.round((ox0 - X0)/dx), ox = X0 + kx*dx, ky = Math.round((oy0 - Y0 - (kx%2 ? a/2 : 0))/a), oy = Y0 + ky*a + (kx%2 ? a/2 : 0);
+      const P = (x,y,z) => [+(ox+(x-y)*dx).toFixed(1), +(oy+(x+y)*a/2-z*a).toFixed(1)];
+      let g = `<clipPath id="tc${m}${i}"><rect x="${X0}" y="${Y0}" width="${X1-X0}" height="${Y1-Y0}"/></clipPath><g clip-path="url(#tc${m}${i})" stroke="#BFDDF2" stroke-width="1">`;
+      for (let x = ox - Math.ceil((ox-X0)/dx)*dx; x <= X1; x += dx) g += `<line x1="${x}" y1="${Y0}" x2="${x}" y2="${Y1}"/>`;
+      const t = Math.tan(Math.PI/6), span = X1 - X0;
+      for (let c = oy - Math.ceil((oy-Y0+span)/a)*a - (ox-X0)*t; c <= Y1 + span; c += a){ g += `<line x1="${X0}" y1="${c}" x2="${X1}" y2="${c+span*t}"/>`; g += `<line x1="${X0}" y1="${c+span*t}" x2="${X1}" y2="${c}"/>`; }
+      g += `</g><rect x="${X0}" y="${Y0}" width="${X1-X0}" height="${Y1-Y0}" fill="none" stroke="#7FA6D6" stroke-width="1.5"/>`;
+      g += `<text x="${(X0+X1)/2}" y="${Y0-14}" text-anchor="middle" font-size="17" font-weight="700" fill="#1B3A63">${title}</text>`;
+      const sorted = [...boxes].sort((p,q) => (p[0]+p[2]+p[4]) - (q[0]+q[2]+q[4]));
+      if (m === 'trace' && !ans) g += solid(P, sorted, 'fill="#F8FAFC" stroke="#8AA0BC" stroke-width="2" stroke-dasharray="7 6" stroke-linejoin="round"');
+      if (ans) g += solid(P, sorted, 'stroke="#C8102E" stroke-width="2.6" stroke-linejoin="round" fill="#FFE9EC"');
+      if (m === 'self'){ const s = P(mx, my, 0); g += `<circle cx="${s[0]}" cy="${s[1]}" r="6" fill="#C8102E"/><text x="${s[0]}" y="${s[1]+26}" text-anchor="middle" font-size="13" font-weight="700" fill="#C8102E">시작점 (맨 앞 아래 꼭짓점)</text>`; }
+      if (ref){ const bx = X1 - 128, by = Y0 + 10; g += `<rect x="${bx}" y="${by}" width="118" height="118" rx="10" fill="#fff" stroke="#97A3B6" stroke-width="1.5"/><text x="${bx+59}" y="${by+20}" text-anchor="middle" font-size="12" fill="#777">참고 그림</text>`;
+        const s2 = 14, d2 = s2*Math.cos(Math.PI/6), Q = (x,y,z) => [+(bx+59+(x-y)*d2 - (mx-my)*d2/2).toFixed(1), +(by+74+(x+y)*s2/2-z*s2 - ((mx+my)*s2/2 - mz*s2)/2).toFixed(1)];
+        g += solid(Q, sorted, 'fill="#E8EEF8" stroke="#1B2A44" stroke-width="1.6" stroke-linejoin="round"'); }
+      return g; };
+    const TIP = {trace:'연한 회색 점선을 연필로 진하게 그어 보세요. 세로선·30° 기운 선·나란히!', self:'빨간 시작점(맨 앞 아래 꼭짓점)에서 출발해 칸 수를 세며 그려요.'};
+    const draw = () => { const S = SETS[m]; svg.setAttribute('viewBox', `0 0 1160 ${PH}`); svg.innerHTML = S.map((p,i) => panel(i, S.length, p[0], p[1], p[2])).join('');
+      tip.textContent = ans ? '정답과 비교해 보고, 다른 곳을 고쳐 보세요.' : TIP[m]; ab.setAttribute('aria-pressed', ans); ab.textContent = ans ? '정답 숨기기' : '정답 보기'; $$('[data-m]', host).forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m)); };
+    $$('[data-m]', host).forEach(b => b.addEventListener('click', () => { m = b.dataset.m; ans = false; draw(); }));
+    ab.addEventListener('click', () => { ans = !ans; draw(); }); draw();
+  };
+// 축척 계산기 (연구 노트 미션 6-1)
+COMP.scale = function(host){
+    host.classList.add('scl');
+    host.innerHTML = `<div class="ctl"><label class="mono">실제 길이</label><div class="len"><input type="range" min="40" max="400" step="10" value="300" aria-label="실제 길이(mm)"><b><span class="rv">300</span> mm</b></div>
+      <label class="mono">축척</label><div class="sc"><button type="button" data-k="1">1 : 1</button><button type="button" data-k="2" aria-pressed="true">1 : 2</button><button type="button" data-k="4">1 : 4</button></div>
+      <div class="fx"></div><div class="fit"></div></div>
+      <div class="bars"><div class="row"><span>실제</span><div class="bar real"><i></i></div><em class="rl"></em></div><div class="row"><span>모형</span><div class="bar model"><i></i></div><em class="ml"></em></div><div class="wood"><i></i><small class="mono">우드락 297mm</small></div></div>`;
+    let k = 2; const rg = $('input', host);
+    const draw = () => { const r = +rg.value, mdl = r / k, MAX = 400;
+      $('.rv', host).textContent = r; $('.real i', host).style.width = r/MAX*100 + '%'; $('.model i', host).style.width = mdl/MAX*100 + '%';
+      $('.rl', host).textContent = r + 'mm'; $('.ml', host).textContent = (Math.round(mdl*10)/10) + 'mm'; $('.wood i', host).style.left = 297/MAX*100 + '%';
+      $('.fx', host).innerHTML = `<span>${r} ÷ ${k} =</span> <b>${Math.round(mdl*10)/10}<small>mm</small></b>`;
+      const ok = mdl <= 297; const f = $('.fit', host); f.className = 'fit ' + (ok ? 'ok' : 'no'); f.textContent = ok ? '우드락(297mm)에 들어가요 ✓' : '우드락보다 커요 ✗ 축척을 키워요';
+      $$('[data-k]', host).forEach(b => b.setAttribute('aria-pressed', +b.dataset.k === k)); };
+    rg.addEventListener('input', draw); $$('[data-k]', host).forEach(b => b.addEventListener('click', () => { k = +b.dataset.k; draw(); })); draw();
+  };
+// AI 채점: 새 연구 노트 쪽 구성으로 안내문 바꾸기 (app3.js의 gradePrompt를 감싸서)
+window.addEventListener('DOMContentLoaded', () => {
+  const orig = gradePrompt;
+  gradePrompt = (n, part, of) => orig(n, part, of).replace('쪽 구성: 표지(MISSION 0), MISSION 1 불편함 수배서·문제 정의, MISSION 2 아이디어 팝콘·스캠퍼·BEST3, MISSION 3 PMI·평가 행렬·합격 아이디어, MISSION 4 프리핸드 스케치·부품 스펙, MISSION 5 등각 투상도, MISSION 6 재료표·재단 배치도·공정표·제작 일지, MISSION 7 셀프 심사·동료 의견·버전 2.0·모의 특허 출원서.', '쪽 구성: 표지(MISSION 0 나의 발명가 카드), MISSION 1 불편한 점 찾기(누가·언제·어디서·무엇이)·문제 한 문장·조건 3가지, MISSION 2 브레인스토밍(친구 3명)·스캠퍼·아이디어 3개, MISSION 3 PMI·점수 비교·합격 아이디어, MISSION 4 스케치·부품 설명표·사용 방법 3컷, MISSION 5-1 등각 투상도 연습(따라 그리기·혼자 그려 보기, 점수 없음)·MISSION 5-2 내 발명품 등각 투상도, MISSION 6-1 축척 연습·재료표(실제/모형 크기)·자르기 계획, MISSION 6-2 만드는 순서표·제작 일지, MISSION 7-1 특허 출원서·로고·30초 소개 말, MISSION 7-2 심사위원 쪽지 6장·쪽지 정리·스스로 평가·버전 2.0.');
+});
